@@ -46,12 +46,17 @@
     ["Add Repository", "添加仓库"],
     ["Open Repository", "打开仓库"],
 
-    // --- 顶部栏与主操作区 ---
+    // --- 顶部栏、右侧栏与主操作区 ---
     ["Open in IDE", "在 IDE 中打开"],
     ["Cloud", "云端"],
     ["Local", "本地"],
     ["Worktree", "工作树"],
     ["Background", "后台"],
+    ["Desktop", "桌面"],
+    ["Browser", "浏览器"],
+    ["Canvas", "画布"],
+    ["Side Chat", "侧边对话"],
+    ["Send follow-up", "继续追问..."],
     ["Plan, Build, / for skills, @ for context", "规划、构建，输入 / 调用技能，@ 添加上下文"],
     ["Add a follow-up", "继续追问或补充需求..."],
     ["Ask, learn, brainstorm", "提问、学习或头脑风暴..."],
@@ -62,16 +67,37 @@
     ["Work with agents in Slack", "在 Slack 中与代理协作"],
     ["After long sessions, use", "长时间会话后，可使用"],
     ["to turn your work into small, reviewable PRs", "将你的工作拆分为小而易审的 PR"],
+    ["Just now", "刚刚"],
+
+    // --- 左下角菜单与账户弹窗 ---
+    ["Download iOS app", "下载 iOS 应用"],
+    ["Get Grok Bot", "获取 Grok Bot"],
+    ["Shortcuts", "快捷键"],
+    ["Report Issue", "反馈问题"],
+    ["Contact Us", "联系我们"],
+    ["Account menu", "账号菜单"],
 
     // --- 设置与自定义面板 ---
+    ["Search Settings", "搜索设置"],
     ["Settings", "设置"],
+    ["VS Code Settings", "VS Code 设置"],
     ["General", "常规"],
     ["Account", "账号"],
+    ["Manage your account and billing", "管理你的账号与账单"],
+    ["Open", "打开"],
     ["Appearance", "外观"],
     ["Theme", "主题"],
+    ["Plan & Usage", "订阅与用量"],
+    ["Remote Control", "远程控制"],
+    ["Cloud Agents", "云端代理"],
+    ["Browser & Network", "浏览器与网络"],
+    ["Code Intelligence", "代码智能"],
+    ["Voice", "语音"],
+    ["Network", "网络"],
     ["Models", "模型"],
     ["Model", "模型"],
     ["Rules", "规则"],
+    ["Rules, Skills, Subagents", "规则、技能与子代理"],
     ["Skills", "技能"],
     ["Plugins", "插件"],
     ["Hooks", "钩子"],
@@ -79,6 +105,7 @@
     ["Subagents", "子代理"],
     ["Commands", "命令"],
     ["Tools", "工具"],
+    ["Tools & MCPs", "工具与 MCP"],
     ["MCP", "MCP"],
     ["MCPs", "MCP 服务器"],
     ["MCP Servers", "MCP 服务器"],
@@ -102,6 +129,35 @@
     ["Workspace", "工作区"],
     ["Display language", "显示语言"],
     ["Language", "语言"],
+    ["Default", "默认"],
+    ["Status Bar", "状态栏"],
+
+    // --- 设置 -> 常规 (General) 详细项 ---
+    ["Startup", "启动"],
+    ["Tips", "提示"],
+    ["Show rotating tips on the empty screen", "在空白主屏显示轮播使用提示"],
+    ["Window Restoration", "窗口恢复"],
+    ["Controls which windows Grok Build restores on startup", "控制 Grok Build 启动时恢复哪些窗口"],
+    ["Continue Interrupted Agents", "继续被中断的代理"],
+    ["Automatically resume working on agents and their subagents after a reload or restart", "重新加载或重启后自动继续运行代理及其子代理"],
+    ["System Notifications", "系统通知"],
+    ["Show system notifications when Agent completes or needs attention", "当代理完成任务或需要关注时显示系统通知"],
+    ["Warning Notifications", "警告通知"],
+    ["Show notifications for less urgent issues", "显示非紧急问题的提示通知"],
+    ["Menu Bar Icon", "菜单栏图标"],
+    ["Show Grok Build in menu bar", "在顶部菜单栏显示 Grok Build 图标"],
+    ["Completion Sound", "完成提示音"],
+    ["Play a sound when agents finish or need attention", "当代理完成任务或需要关注时播放提示音"],
+    ["Choose Custom Sound...", "选择自定义提示音..."],
+    ["Default Sound", "默认提示音"],
+    ["Reset to default sound", "恢复默认提示音"],
+    ["Preview", "试听"],
+    ["Extension Security", "扩展安全"],
+    ["Verify Extension Signatures", "验证扩展签名"],
+    ["Verify extension signatures when installing and loading extensions. May require an editor restart to take effect.", "安装和加载扩展时验证扩展签名（可能需要重启编辑器后生效）。"],
+    ["Review Control Location", "审查控件位置"],
+    ["Auto-Hide Editor When Empty", "无打开文件时自动隐藏编辑器"],
+    ["Open Chat as Editor Tabs", "以编辑器标签页形式打开对话"],
 
     // --- 模式与状态 ---
     ["Plan", "计划"],
@@ -244,6 +300,12 @@
     [/^(\d+)\s+changes?$/, "$1 处更改"],
     [/^(\d+)\s+selected$/, "已选择 $1 项"],
     [/^New\s+(.+)\s+chat$/i, "新建 $1 对话"],
+    [/^Worked for\s+(.+)$/, "已运行 $1"],
+    [/^(\d+)s\s+ago$/, "$1 秒前"],
+    [/^(\d+)m\s+ago$/, "$1 分钟前"],
+    [/^(\d+)h\s+ago$/, "$1 小时前"],
+    [/^(\d+)d\s+ago$/, "$1 天前"],
+    [/^On\s+([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)$/, "当前仓库：$1"],
     [/^After long sessions, use\s*$/, "长时间会话后，可使用 "],
     [/^\s*to turn your work into small, reviewable PRs$/, " 将你的工作拆分为小而易审的 PR"],
   ];
@@ -267,7 +329,7 @@
   function translateString(raw) {
     if (!raw || typeof raw !== "string") return null;
     const trimmed = raw.trim();
-    if (!trimmed || trimmed.length > 160) return null;
+    if (!trimmed || trimmed.length > 260) return null;
 
     // 已经包含中文则跳过
     if (/[\u4e00-\u9fff]/.test(trimmed)) return null;
