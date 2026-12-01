@@ -58,6 +58,15 @@
     ["Side Chat", "侧边对话"],
     ["Send follow-up", "继续追问..."],
     ["Plan, Build, / for skills, @ for context", "规划、构建，输入 / 调用技能，@ 添加上下文"],
+    ["Plan, search, build anything", "规划、搜索、构建任何想法"],
+    ["Plan changes", "规划修改方案"],
+    ["Debug issues", "排查并调试问题"],
+    ["Ask questions", "提出问题"],
+    ["Reject, suggest, follow up?", "拒绝、提出建议或继续追问？"],
+    ["Continue locally", "在本地继续"],
+    ["Ask follow-ups in the worktree", "在 Worktree 中继续追问"],
+    ["Work on explicitly added files (no tools)", "仅处理手动添加的文件（不调用工具）"],
+    ["Enter additional context about the issue", "输入关于该问题的补充上下文"],
     ["Add a follow-up", "继续追问或补充需求..."],
     ["Ask, learn, brainstorm", "提问、学习或头脑风暴..."],
     ["Set up Environment", "配置运行环境"],
@@ -67,7 +76,47 @@
     ["Work with agents in Slack", "在 Slack 中与代理协作"],
     ["After long sessions, use", "长时间会话后，可使用"],
     ["to turn your work into small, reviewable PRs", "将你的工作拆分为小而易审的 PR"],
+    ["to inspect page elements, view console logs, and analyze network traffic", "检查页面元素、查看控制台日志并分析网络流量"],
+    ["to triage PR comments, fix CI failures, and clear conflicts", "自动处理 PR 评论、修复 CI 失败并解决冲突"],
+    ["Debug Mode reproduces and solves your most difficult bugs - hit shift+tab twice to get started", "调试模式可复现并攻克最棘手的 Bug——连按两次 Shift+Tab 即可开启"],
     ["Just now", "刚刚"],
+
+    // --- 主输入区下拉菜单（仓库 / 分支 / 环境 / + 快捷菜单 / iOS 弹窗） ---
+    ["Search repos, cloud environments...", "搜索代码仓库、云端环境..."],
+    ["Search skills, context, chats...", "搜索技能、上下文、历史对话..."],
+    ["Search branches...", "搜索分支..."],
+    ["Search models...", "搜索模型..."],
+    ["Search commands...", "搜索命令..."],
+    ["Search files...", "搜索文件..."],
+    ["Recents", "最近使用"],
+    ["Start from scratch", "从零开始"],
+    ["Workspaces", "工作区"],
+    ["This Mac", "本机 (This Mac)"],
+    ["Remote", "远程"],
+    ["Remote Machine", "远程主机"],
+    ["Use Existing...", "使用已有目录..."],
+    ["Run on", "运行位置"],
+    ["Not cloned", "尚未克隆"],
+    ["Generate an implementation plan", "生成详细实施方案"],
+    ["Debug", "调试 (Debug)"],
+    ["Pinpoint the root cause of an issue", "精准定位问题根因"],
+    ["Multitask", "多任务并行"],
+    ["Orchestrate multiple subagents in parallel", "并行调度多个子代理协同工作"],
+    ["Answer questions without making edits", "仅解答疑问，不修改代码"],
+    ["Attach", "添加附件"],
+    ["Grok Build is now on iOS", "Grok Build 现已登陆 iOS"],
+    ["Build from anywhere. Kick off agents, review demos and diffs, and merge PRs from your phone.", "随时随地开启开发。在手机上启动代理、查看演示与差异，并合并 PR。"],
+    ["Build from anywhere. Kick off agents, review diffs, and merge PRs from your phone.", "随时随地开启开发。在手机上启动代理、查看差异，并合并 PR。"],
+    ["Download now", "立即下载"],
+    ["Set Up Origin", "配置 Origin"],
+    ["New Automation", "新建自动化"],
+    ["Create Automation", "创建自动化"],
+    ["No automations yet", "暂无自动化任务"],
+    ["New Rule", "新建规则"],
+    ["New Skill", "新建技能"],
+    ["New Subagent", "新建子代理"],
+    ["New Hook", "新建钩子"],
+    ["Add MCP Server", "添加 MCP Server"],
 
     // --- 左下角菜单与账户弹窗 ---
     ["Download iOS app", "下载 iOS 应用"],
@@ -626,10 +675,26 @@
     "style",
     "textarea",
     "[data-grok-zh-skip]",
-    "[contenteditable='true']",
   ].join(",");
 
-  const TRANSLATABLE_ATTRS = ["placeholder", "title", "aria-label"];
+  // 允许在 contenteditable 内部翻译的已知输入框占位符集合（避免误伤用户输入正文）
+  const EDITABLE_PLACEHOLDER_SET = new Set([
+    "Plan, Build, / for skills, @ for context",
+    "Plan, search, build anything",
+    "Plan changes",
+    "Debug issues",
+    "Ask questions",
+    "Send follow-up",
+    "Add a follow-up",
+    "Ask, learn, brainstorm",
+    "Reject, suggest, follow up?",
+    "Continue locally",
+    "Ask follow-ups in the worktree",
+    "Work on explicitly added files (no tools)",
+    "Enter additional context about the issue",
+  ]);
+
+  const TRANSLATABLE_ATTRS = ["placeholder", "data-placeholder", "title", "aria-label"];
 
   function translateString(raw) {
     if (!raw || typeof raw !== "string") return null;
@@ -661,10 +726,16 @@
     return Boolean(el.closest(SKIP_SELECTOR));
   }
 
+  function isInsideEditable(el) {
+    if (!el || el.nodeType !== Node.ELEMENT_NODE) return false;
+    return Boolean(el.closest("[contenteditable='true']"));
+  }
+
   function translatePureTextElement(el) {
     // 处理框架插值将一句话拆分为多个相邻纯文本节点的情况（如 "Controls which windows " + "Grok Build" + " restores on startup"）
     // 关键：仅修改各 TextNode 的 nodeValue，绝不重写 el.textContent，防止销毁子节点打断 TreeWalker 或破坏框架引用！
     if (!el || el.nodeType !== Node.ELEMENT_NODE || isSkippedElement(el)) return false;
+    if (isInsideEditable(el)) return false;
     if (el.childElementCount !== 0 || el.childNodes.length < 2) return false;
     const textNodes = [];
     for (const child of el.childNodes) {
@@ -688,10 +759,31 @@
   function translateTextNode(node) {
     const parent = node.parentElement;
     if (!parent || isSkippedElement(parent)) return;
+
+    const raw = node.nodeValue || "";
+    const normalized = raw.replace(/\s+/g, " ").trim();
+
+    // 在可编辑区域内仅翻译已知占位符，绝不触碰用户输入内容
+    if (isInsideEditable(parent)) {
+      if (EDITABLE_PLACEHOLDER_SET.has(normalized)) {
+        const zh = EXACT_MAP.get(normalized);
+        if (zh && raw !== zh) {
+          node.nodeValue = raw.replace(raw.trim(), zh);
+        }
+      }
+      return;
+    }
+
+    // 底部提示栏中 "Use" + "@browser" / "/babysit" 的安全前缀匹配
+    if (normalized === "Use" && parent.childElementCount > 0) {
+      node.nodeValue = raw.replace("Use", "使用");
+      return;
+    }
+
     if (translatePureTextElement(parent)) return;
 
-    const translated = translateString(node.nodeValue);
-    if (translated !== null && translated !== node.nodeValue) {
+    const translated = translateString(raw);
+    if (translated !== null && translated !== raw) {
       node.nodeValue = translated;
     }
   }

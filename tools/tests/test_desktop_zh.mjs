@@ -183,7 +183,35 @@ function buildTestDom() {
     [addText("Steer"), "实时引导"],
     [addText("Agent Window"), "代理窗口"],
     [addText("Update Access"), "更新通道"],
+    [addText("Search repos, cloud environments..."), "搜索代码仓库、云端环境..."],
+    [addText("Search skills, context, chats..."), "搜索技能、上下文、历史对话..."],
+    [addText("Search branches..."), "搜索分支..."],
+    [addText("Recents"), "最近使用"],
+    [addText("Start from scratch"), "从零开始"],
+    [addText("This Mac"), "本机 (This Mac)"],
+    [addText("Use Existing..."), "使用已有目录..."],
+    [addText("Run on"), "运行位置"],
+    [addText("Not cloned"), "尚未克隆"],
+    [addText("Remote Machine"), "远程主机"],
+    [addText("Generate an implementation plan"), "生成详细实施方案"],
+    [addText("Pinpoint the root cause of an issue"), "精准定位问题根因"],
+    [addText("Orchestrate multiple subagents in parallel"), "并行调度多个子代理协同工作"],
+    [addText("Answer questions without making edits"), "仅解答疑问，不修改代码"],
+    [addText("Attach"), "添加附件"],
+    [addText("Grok Build is now on iOS"), "Grok Build 现已登陆 iOS"],
+    [addText("Download now"), "立即下载"],
+    [addText("Debug Mode reproduces and solves your most difficult bugs - hit shift+tab twice to get started"), "调试模式可复现并攻克最棘手的 Bug——连按两次 Shift+Tab 即可开启"],
   ];
+
+  // 2.5 验证 contenteditable 内的已知占位符可翻译，但用户输入的普通英文不被误改
+  const editableBox = new MockElement("div", [], { contenteditable: "true" });
+  const editablePlaceholder = new MockElement("div");
+  editablePlaceholder.appendChild(new MockText("Plan, Build, / for skills, @ for context", editablePlaceholder));
+  const editableUserText = new MockElement("p");
+  editableUserText.appendChild(new MockText("Settings", editableUserText));
+  editableBox.appendChild(editablePlaceholder);
+  editableBox.appendChild(editableUserText);
+  body.appendChild(editableBox);
 
   // 3. 必须保留英文的专业术语
   const keepEnglish = [
@@ -203,7 +231,17 @@ function buildTestDom() {
   editor.appendChild(editorText);
   body.appendChild(editor);
 
-  return { body, multi1, multi2, multi3, checks, keepEnglish, editorText };
+  return {
+    body,
+    multi1,
+    multi2,
+    multi3,
+    checks,
+    keepEnglish,
+    editorText,
+    editablePlaceholder,
+    editableUserText,
+  };
 }
 
 const dom = buildTestDom();
@@ -241,8 +279,10 @@ for (const el of dom.keepEnglish) {
   assert.doesNotMatch(el.textContent, /[\u4e00-\u9fff]/, `专业术语不应被翻译: ${el.textContent}`);
 }
 
-// 断言 4：代码编辑器内部不被误译
+// 断言 4：代码编辑器内部不被误译，contenteditable 占位符正常翻译且用户正文不被误译
 assert.equal(dom.editorText.textContent, "Settings");
+assert.equal(dom.editablePlaceholder.textContent, "规划、构建，输入 / 调用技能，@ 添加上下文");
+assert.equal(dom.editableUserText.textContent, "Settings");
 
 console.log(
   `[PASS] 桌面端汉化回归测试全部通过！(验证 ${dom.checks.length + 3} 项翻译、${dom.keepEnglish.length} 项专业术语保留、多文本节点防中断与编辑器保护)`
