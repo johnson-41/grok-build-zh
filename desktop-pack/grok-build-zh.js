@@ -209,7 +209,11 @@
 
     // --- 设置 -> 订阅与用量 (Plan & Usage) ---
     ["CURRENT PLAN", "当前套餐"],
+    ["Current Plan", "当前套餐"],
+    ["Current plan", "当前套餐"],
     ["UPGRADE AVAILABLE", "可升级套餐"],
+    ["Upgrade Available", "可升级套餐"],
+    ["Upgrade available", "可升级套餐"],
     ["Get Super", "升级至 Super"],
     ["Get more usage with Super", "升级 Super 获取更高使用额度"],
     ["Adjust Plan", "调整套餐"],
@@ -377,6 +381,61 @@
     ["Max Total Size (GB)", "最大总占用空间 (GB)"],
     ["Maximum total size in GB across all Grok Build-managed worktrees. Set to 0 to disable the size limit.", "所有由 Grok Build 管理的 Worktree 总空间上限（GB），设为 0 表示不限制。"],
     ["Grok Build-Managed Worktrees", "Grok Build 管理的 Worktree"],
+
+    // --- 下拉菜单选项（运行模式 / 队列行为 / 运行环境 / 窗口恢复） ---
+    ["Allowlist", "仅白名单"],
+    ["Allowlist (with Sandbox)", "仅白名单（启用沙箱）"],
+    ["Run Everything (Unsandboxed)", "全部直接运行（无沙箱）"],
+    ["Steer", "实时引导"],
+    ["Steer the agent without stopping it", "在不中断代理的情况下实时引导方向"],
+    ["Stop the agent and send the message", "停止当前代理并发送该消息"],
+    ["New Worktree", "新建 Worktree"],
+    ["Remote Machines", "远程主机"],
+    ["Agent Window", "代理窗口"],
+    ["Last Used Windows", "上次使用的窗口"],
+
+    // --- 隐私模式 (Privacy Mode) ---
+    ["You can also manage Privacy Mode in the", "你也可以在此管理隐私模式："],
+    ["Unify dashboard", "Unify 控制台"],
+    ["Your code data will not be trained on or used to improve the product. Code may be stored to provide features such as Background Agent.", "你的代码数据不会被用于模型训练或改进产品，但可能会被临时存储以支持后台代理等功能。"],
+
+    // --- 设置 -> 测试功能 (Beta) ---
+    ["Update Access", "更新通道"],
+    ["By default, get notifications for stable updates. In Early Access, pre-release builds may be unstable for production work.", "默认接收稳定版更新通知；抢先体验通道中的预发布版本在生产环境中可能不够稳定。"],
+    ["Nightly", "每日构建版 (Nightly)"],
+    ["Automatic Updates", "自动更新"],
+    ["Automatically update Grok Build while you're away", "在你离开时自动更新 Grok Build"],
+    ["Agents Window Type", "代理窗口类型"],
+    ["Try the beta Agents Window before it reaches everyone. Switching restarts Grok Build, or waits for Update while an agent or terminal is running.", "抢先体验测试版代理窗口。切换后将重启 Grok Build；若当前有代理或终端正在运行，将等待更新完成后生效。"],
+
+    // --- 设置 -> 代码智能 (Code Intelligence，保留 Tab/Grep/Glob/LSP/.cursorignore 等专业术语) ---
+    ["Context-aware, multi-line suggestions around your cursor based on recent edits", "基于最近编辑记录，在光标附近提供上下文感知的多行代码补全建议"],
+    ["Partial Accepts", "部分接受补全"],
+    ["Accept the next word of a suggestion via ⌘→", "使用 ⌘→ 逐词接受补全建议"],
+    ["Suggestions While Commenting", "注释时触发补全"],
+    ["Allow Tab to trigger while in a comment region", "允许在代码注释区域内触发 Tab 补全"],
+    ["Whitespace-Only Suggestions", "仅空白字符补全建议"],
+    ["Suggest edits like new lines and indentation that modify whitespace only", "提供仅修改换行、缩进等空白字符的补全建议"],
+    ["Imports", "自动导入 (Imports)"],
+    ["Automatically import necessary modules for TypeScript", "为 TypeScript 自动导入所需模块"],
+    ["Ignored Files", "忽略文件"],
+    ["Glob patterns for files where Grok Build Tab will not suggest", "匹配这些 Glob 规则的文件将不触发 Grok Build Tab 补全"],
+    ["Codebase", "代码库索引"],
+    ["Index Repositories for Instant Grep", "为代码仓库建立索引以加速 Grep 搜索"],
+    ["Automatically index repositories to speed up Grep searches. All data is stored locally.", "自动为代码仓库建立索引以显著加快 Grep 搜索速度，所有索引数据仅存储在本地。"],
+    ["Ignore Files", "忽略规则文件"],
+    ["Hierarchical .cursorignore", "层级式 .cursorignore"],
+    ["Apply .cursorignore files to all subdirectories. Changing this setting requires restarting Grok Build.", "将 .cursorignore 规则递归应用到所有子目录（修改此设置需重启 Grok Build）。"],
+    ["Ignore Symlinks in .cursorignore Search", ".cursorignore 搜索时忽略符号链接"],
+    ["Use with caution. Skip symlinks during .cursorignore file discovery. Enable only when all .cursorignore files are reachable without symlinks. Changing this setting requires restarting Grok Build.", "请谨慎开启：查找 .cursorignore 文件时跳过符号链接，仅在无需符号链接即可访问所有 .cursorignore 时启用（修改需重启 Grok Build）。"],
+    ["Enable LSPs", "启用 LSP"],
+    ["Enable language server by default to provide code intelligence in workspaces", "默认启用语言服务器，为工作区提供代码智能分析"],
+    ["Enable LSPs for Worktrees", "为 Worktree 启用 LSP"],
+    ["Enable language server by default to provide code intelligence in agent worktree workspaces", "默认在代理的 Worktree 工作区中启用语言服务器"],
+    ["Maximum Local LSP Workspaces", "本地最大 LSP 工作区数"],
+    ["Maximum local workspaces that can run language servers at the same time", "可同时运行语言服务器的本地工作区数量上限"],
+    ["Maximum Remote LSP Workspaces", "远程最大 LSP 工作区数"],
+    ["Maximum remote workspaces that can run language servers at the same time", "可同时运行语言服务器的远程工作区数量上限"],
 
     // --- 模式与状态 ---
     ["Plan", "计划"],
@@ -579,9 +638,26 @@
     return Boolean(el.closest(SKIP_SELECTOR));
   }
 
+  function translatePureTextElement(el) {
+    // 处理框架插值将一句话拆分为多个相邻纯文本节点的情况（如 "Controls which windows " + "Grok Build" + " restores on startup"）
+    if (!el || el.nodeType !== Node.ELEMENT_NODE || isSkippedElement(el)) return false;
+    if (el.childElementCount !== 0 || el.childNodes.length < 2) return false;
+    for (const child of el.childNodes) {
+      if (child.nodeType !== Node.TEXT_NODE) return false;
+    }
+    const combined = el.textContent;
+    const translated = translateString(combined);
+    if (translated !== null && translated !== combined) {
+      el.textContent = translated;
+      return true;
+    }
+    return false;
+  }
+
   function translateTextNode(node) {
     const parent = node.parentElement;
     if (!parent || isSkippedElement(parent)) return;
+    if (translatePureTextElement(parent)) return;
 
     const translated = translateString(node.nodeValue);
     if (translated !== null && translated !== node.nodeValue) {
