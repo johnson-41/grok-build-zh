@@ -16,7 +16,7 @@
 param(
     [ValidateSet("full", "lite", "build")]
     [string]$Mode = "full",
-    [string]$Repo = $(if ($env:GROK_ZH_REPO) { $env:GROK_ZH_REPO } else { "YOUR_GITHUB_USERNAME/grok-build-zh" }),
+    [string]$Repo = $(if ($env:GROK_ZH_REPO) { $env:GROK_ZH_REPO } else { "Johnson-41/grok-build-zh" }),
     [string]$Version = $(if ($env:GROK_ZH_VERSION) { $env:GROK_ZH_VERSION } else { "latest" }),
     [string]$GrokHome = $(if ($env:GROK_HOME) { $env:GROK_HOME } else { Join-Path $HOME ".grok" }),
     [string]$BinDir = $(Join-Path $env:LOCALAPPDATA "grok-build-zh\bin")

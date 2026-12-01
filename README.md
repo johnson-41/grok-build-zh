@@ -20,35 +20,33 @@
 
 ## 快速开始（一键安装）
 
-> 上传到你自己的 GitHub 后，将下方命令中的 `<YOUR_GITHUB_USERNAME>` 替换为你的 GitHub 用户名即可直接分发给所有人使用。
-
 ### macOS / Linux
 
 ```bash
 # 1. 完整安装（推荐）：预编译中文 TUI (grok-zh) + 轻量中文配置与技能包
-curl -fsSL https://raw.githubusercontent.com/<YOUR_GITHUB_USERNAME>/grok-build-zh/main/scripts/install.sh | bash -s -- --repo <YOUR_GITHUB_USERNAME>/grok-build-zh --mode full
+curl -fsSL https://raw.githubusercontent.com/Johnson-41/grok-build-zh/main/scripts/install.sh | bash -s -- --mode full
 
 # 2. 免编译轻量模式（零依赖，仅安装中文 AGENTS.md 规则、技能包与速查卡）
-curl -fsSL https://raw.githubusercontent.com/<YOUR_GITHUB_USERNAME>/grok-build-zh/main/scripts/install.sh | bash -s -- --repo <YOUR_GITHUB_USERNAME>/grok-build-zh --mode lite
+curl -fsSL https://raw.githubusercontent.com/Johnson-41/grok-build-zh/main/scripts/install.sh | bash -s -- --mode lite
 
 # 3. 本地源码编译模式（需已安装 Rust / Cargo，实时拉取上游最新源码汉化编译）
-curl -fsSL https://raw.githubusercontent.com/<YOUR_GITHUB_USERNAME>/grok-build-zh/main/scripts/install.sh | bash -s -- --repo <YOUR_GITHUB_USERNAME>/grok-build-zh --mode build
+curl -fsSL https://raw.githubusercontent.com/Johnson-41/grok-build-zh/main/scripts/install.sh | bash -s -- --mode build
 ```
 
 ### Windows (PowerShell)
 
 ```powershell
 # 完整安装
-irm https://raw.githubusercontent.com/<YOUR_GITHUB_USERNAME>/grok-build-zh/main/scripts/install.ps1 | iex
+irm https://raw.githubusercontent.com/Johnson-41/grok-build-zh/main/scripts/install.ps1 | iex
 
-# 若需指定模式与仓库（先下载或克隆仓库后执行）
-.\scripts\install.ps1 -Repo "<YOUR_GITHUB_USERNAME>/grok-build-zh" -Mode lite
+# 若需指定模式（克隆仓库后执行）
+.\scripts\install.ps1 -Mode lite
 ```
 
 ### 从本地克隆仓库安装
 
 ```bash
-git clone https://github.com/<YOUR_GITHUB_USERNAME>/grok-build-zh.git
+git clone https://github.com/Johnson-41/grok-build-zh.git
 cd grok-build-zh
 
 # 轻量模式（无需编译）
@@ -107,18 +105,15 @@ grok-build-zh/
 
 ---
 
-## 维护者上传到 GitHub 并发布指南
+## 维护者发布指南
 
-如果你想将本项目上传到自己的 GitHub 并为社区自动提供三端预编译下载：
+本项目已配置 GitHub Actions 自动构建三端预编译二进制并发布至 Releases：
 
-1. **全局替换占位仓库名**：将 `README.md`、`scripts/install.sh`、`scripts/install.ps1` 中的 `YOUR_GITHUB_USERNAME` 替换为你的 GitHub 用户名。
-2. **推送至 GitHub**：
+1. **推送代码至 GitHub**：
    ```bash
-   git remote add origin https://github.com/<你的用户名>/grok-build-zh.git
-   git branch -M main
    git push -u origin main
    ```
-3. **触发自动构建与发布**：
+2. **触发自动构建与发布**：
    - 方式 A：直接打 Tag 推送 `git tag v0.1.0 && git push origin v0.1.0`
    - 方式 B：在 GitHub 仓库页面打开 **Actions -> 构建并发布 Grok Build 汉化发行版 -> Run workflow**，填入 `release_tag`（如 `v0.1.0`）即可自动拉取 `xai-org/grok-build` 编译 macOS (Apple Silicon & Intel) / Linux / Windows 四套发行包并自动发布到 Releases！
 

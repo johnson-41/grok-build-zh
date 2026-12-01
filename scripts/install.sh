@@ -16,7 +16,7 @@ set -euo pipefail
 #   INSTALL_BIN_DIR  grok-zh 二进制安装目录 (默认: $HOME/.local/bin)
 # ==============================================================================
 
-REPO="${GROK_ZH_REPO:-YOUR_GITHUB_USERNAME/grok-build-zh}"
+REPO="${GROK_ZH_REPO:-Johnson-41/grok-build-zh}"
 VERSION="${GROK_ZH_VERSION:-latest}"
 GROK_HOME="${GROK_HOME:-$HOME/.grok}"
 INSTALL_BIN_DIR="${INSTALL_BIN_DIR:-$HOME/.local/bin}"
