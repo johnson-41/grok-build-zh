@@ -21,6 +21,11 @@ if [[ -f "$INSTALL_BIN_DIR/grok-zh" ]]; then
   echo "[完成] 已移除二进制: $INSTALL_BIN_DIR/grok-zh"
 fi
 
+if [[ -f "$INSTALL_BIN_DIR/grok-zh-sync" ]]; then
+  rm -f "$INSTALL_BIN_DIR/grok-zh-sync"
+  echo "[完成] 已移除快捷同步命令: $INSTALL_BIN_DIR/grok-zh-sync"
+fi
+
 for skill in zh-review zh-explain zh-commit zh-plan; do
   if [[ -d "$GROK_HOME/skills/$skill" ]]; then
     rm -rf "$GROK_HOME/skills/$skill"

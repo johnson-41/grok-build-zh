@@ -112,17 +112,19 @@ def install_desktop_patch(app_dir: Path, runtime_js: Path) -> None:
     html_bak = workbench_dir / "workbench.html.grok-zh.bak"
     prod_bak = app_dir / "product.json.grok-zh.bak"
 
-    # 1. 仅在首次安装时备份原文件
-    if not html_bak.exists():
+    # 1. 智能备份：如果当前 workbench.html 不含注入标记（首次安装或官网刚刚自动更新覆盖了新版），
+    #    必须刷新备份为当前最新官方原版文件，防止卸载时误将旧版文件还原回去。
+    html_text = html_path.read_text(encoding="utf-8")
+    already_patched = START_MARKER in html_text
+    if (not html_bak.exists()) or (not already_patched):
         shutil.copy2(html_path, html_bak)
-    if product_json.exists() and not prod_bak.exists():
+    if product_json.exists() and ((not prod_bak.exists()) or (not already_patched)):
         shutil.copy2(product_json, prod_bak)
 
     # 2. 复制最新汉化运行时 JS
     shutil.copy2(runtime_js, target_js)
 
     # 3. 幂等注入 script 标签到 workbench.html
-    html_text = html_path.read_text(encoding="utf-8")
     block_re = re.compile(re.escape(START_MARKER) + r".*?" + re.escape(END_MARKER), re.S)
     if block_re.search(html_text):
         new_html = block_re.sub(SCRIPT_TAG, html_text)

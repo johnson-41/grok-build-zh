@@ -1,0 +1,100 @@
+name: 官网上游同步巡检 (Upstream Sync)
+
+on:
+  schedule:
+    # 每天北京时间 10:00 (UTC 02:00) 自动巡检官网上游更新
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  check-upstream:
+    name: 检查 xai-org/grok-build 更新并生成词条同步报告
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出汉化仓库
+        uses: actions/checkout@v4
+
+      - name: 配置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 克隆官网上游 xai-org/grok-build 最新主分支
+        run: |
+          git clone --depth 1 https://github.com/xai-org/grok-build.git upstream
+          echo "UPSTREAM_SHA=$(git -C upstream rev-parse --short HEAD)" >> "$GITHUB_ENV"
+          echo "UPSTREAM_DATE=$(git -C upstream log -1 --format=%ci)" >> "$GITHUB_ENV"
+          echo "UPSTREAM_MSG=$(git -C upstream log -1 --format=%s)" >> "$GITHUB_ENV"
+
+      - name: 运行词典补丁预览与新增文案扫描
+        run: |
+          python3 tools/validate_dict.py i18n/zh-CN
+          python3 tools/patch_upstream.py \
+            --upstream upstream \
+            --dict-dir i18n/zh-CN \
+            --dry-run \
+            --report patch-report.json
+          python3 tools/extract_strings.py \
+            --upstream upstream \
+            --dict-dir i18n/zh-CN \
+            --out new-candidates.json
+
+      - name: 生成或更新上游同步 Issue（不自动强推，确保现有用户稳定不受影响）
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require("fs");
+            const report = JSON.parse(fs.readFileSync("patch-report.json", "utf8"));
+            const candidates = JSON.parse(fs.readFileSync("new-candidates.json", "utf8"));
+            const sha = process.env.UPSTREAM_SHA;
+            const date = process.env.UPSTREAM_DATE;
+            const msg = process.env.UPSTREAM_MSG;
+
+            const title = `[上游同步] xai-org/grok-build 最新提交检查 (${sha})`;
+            const body = [
+              `### 上游仓库状态`,
+              `- **最新提交**: \`${sha}\` (${date})`,
+              `- **提交说明**: ${msg}`,
+              ``,
+              `### 当前词典命中统计`,
+              `- 词典总词条数：${report.dictionary_entries}`,
+              `- 扫描源码文件：${report.files_scanned}`,
+              `- 命中修改文件：${report.files_modified}`,
+              `- 命中独立词条：${report.matched_unique_keys}`,
+              `- 总计替换次数：${report.total_replacements}`,
+              `- 待评估新增英文候选文案：${candidates._meta.candidate_count} 条`,
+              ``,
+              `> 本巡检仅做只读扫描与提醒，不会自动覆盖线上稳定版本，确保所有用户不受影响。如需跟进新词条，请参考 \`docs/UPSTREAM_SYNC.md\`。`,
+            ].join("\n");
+
+            const { data: issues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: "open",
+              per_page: 50,
+            });
+            const existing = issues.find((i) => i.title.startsWith("[上游同步]"));
+            if (existing) {
+              if (existing.title === title) {
+                core.info("上游无新提交，跳过重复更新。");
+                return;
+              }
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                title,
+                body,
+              });
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                body,
+              });
+            }

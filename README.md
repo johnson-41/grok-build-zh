@@ -32,6 +32,16 @@ curl -fsSL https://raw.githubusercontent.com/Johnson-41/grok-build-zh/main/scrip
 
 > 桌面端安装完成后，请**完全退出并重新打开 Grok Build（macOS 按 `Cmd + Q` 后重启）**，中文界面即可生效！
 
+### 官网自动更新后如何保持同步？
+
+本汉化包不会干扰 Grok Build 官网的正常自动更新：
+- 若官网客户端自动升级到新版后界面暂时恢复为英文，只需在终端执行：
+  ```bash
+  grok-zh-sync
+  ```
+  即可 3 秒从 GitHub 拉取最新汉化词典、刷新备份并重新生效（绝不会将旧版原文件覆盖回去）。
+- 本仓库已启用 **GitHub Actions 每日上游同步巡检**（`.github/workflows/upstream-sync.yml`），每天自动跟踪 `xai-org/grok-build` 最新变动并产出新增词条报告，在不破坏现有稳定版本的前提下持续跟进官网更新。
+
 ### Windows (PowerShell)
 
 ```powershell

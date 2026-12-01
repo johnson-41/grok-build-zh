@@ -2,6 +2,17 @@
 
 所有重要变更均记录在本文件中。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.3.0] - 2026-12-01
+
+### 新增与增强
+- **全量覆盖桌面端设置页与菜单**：补齐外观、订阅与用量、代理、远程控制、模型与 API Keys、语音、源代码管理、浏览器与网络、代码智能、测试功能与下拉菜单共 350+ 条简体中文词条，严格保留 `MCP`、`API Keys`、`Base URL`、`LSP` 等专业术语。
+- **彻底修复回退问题并接入 CI 回归测试**：重构 `walkAndTranslate` 先快照收集节点、原地修改 `nodeValue` 不销毁 DOM 节点；新增 `tools/tests/test_desktop_zh.mjs` 防回退回归测试并接入 CI。
+- **官网更新安全兼容机制**：
+  - `desktop-pack/patch_desktop.py` 智能检测官网更新覆盖后的新版 `workbench.html` 与 `product.json`，自动刷新 `.grok-zh.bak` 备份，防止卸载时误还原旧版文件。
+  - 安装脚本自动提供 `grok-zh-sync` 快捷命令，官网更新后一行命令 3 秒恢复最新汉化。
+  - 新增 `.github/workflows/upstream-sync.yml` 每日定时巡检 `xai-org/grok-build` 上游变动并生成同步报告。
+  - 增强 `.github/workflows/release.yml`：同步发布 `grok-build-zh-desktop-pack.tar.gz` 资产，并与上游 Rust 编译解耦。
+
 ## [0.2.0] - 2026-12-01
 
 ### 新增

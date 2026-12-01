@@ -295,6 +295,16 @@ install_desktop_pack() {
     python3 "$root_dir/desktop-pack/patch_desktop.py" \
       --runtime-js "$root_dir/desktop-pack/grok-build-zh.js"
   fi
+
+  # 安装快捷同步命令 grok-zh-sync：官网客户端自动更新后，一行命令即可重新拉取最新汉化
+  mkdir -p "$INSTALL_BIN_DIR"
+  cat > "$INSTALL_BIN_DIR/grok-zh-sync" <<EOF
+#!/usr/bin/env bash
+set -euo pipefail
+curl -fsSL "https://raw.githubusercontent.com/${REPO}/main/scripts/install.sh" | bash -s -- --repo "${REPO}" --mode desktop "\$@"
+EOF
+  chmod +x "$INSTALL_BIN_DIR/grok-zh-sync"
+  log_ok "已安装快捷同步命令: ${INSTALL_BIN_DIR}/grok-zh-sync（官网更新后运行此命令即可 3 秒恢复汉化）"
 }
 
 main() {
