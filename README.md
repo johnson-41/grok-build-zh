@@ -1,20 +1,17 @@
 # Grok Build 简体中文汉化包 (`grok-build-zh`)
 
-面向 [xai-org/grok-build](https://github.com/xai-org/grok-build)（xAI 官方终端 AI 编码代理）的**双模式简体中文汉化方案**，支持 macOS、Linux 与 Windows，安装后与官方 `grok` 命令独立共存、互不覆盖。
+面向 **Grok Build 桌面客户端**（macOS / Windows / Linux `Grok Build.app`）与 **Grok Build 终端 CLI/TUI**（[xai-org/grok-build](https://github.com/xai-org/grok-build)）的全形态简体中文汉化方案。
 
 ---
 
-## 核心特性与双模式对比
+## 核心特性与模式对比
 
-本仓库同时提供两种汉化模式，按需选择，也可以叠加使用：
-
-| 对比维度 | 模式一：完整中文 TUI 版 (`--mode full` / `build`) | 模式二：轻量配置与技能包 (`--mode lite`) |
-| --- | --- | --- |
-| **汉化范围** | **TUI 原生界面 + CLI 提示** + 对话/技能全中文 | 对话回复、Plan 方案、4 个高频中文技能、中文配置模板与速查卡 |
-| **安装命令** | 独立二进制 `grok-zh`（与官方 `grok` 共存） | 直接增强官方 `grok`（写入 `~/.grok/`） |
-| **是否需要编译** | `full` 直接下载 GitHub Releases 预编译包；`build` 本地编译 | **完全免编译**，3 秒安装即用 |
-| **上游版本兼容性** | 随 GitHub Actions 自动同步上游重编 | **永不失效**，完全不依赖二进制版本 |
-| **适用人群** | 希望终端菜单、权限弹窗、状态栏全中文的用户 | 希望零侵入快速获得中文交互与中文工作流的用户 |
+| 对比维度 | 模式一：桌面端客户端汉化 (`--mode desktop`，**默认**) | 模式二：终端 TUI 完整版 (`--mode full` / `build`) | 模式三：轻量规则与技能包 (`--mode lite`) |
+| --- | --- | --- | --- |
+| **适用对象** | **Grok Build 桌面客户端 App**（侧边栏、主界面、弹窗、设置页） | 终端 `grok-zh` 命令（与官方 `grok` 共存） | 桌面端与 CLI 通用 |
+| **汉化原理** | 零侵入 DOM 运行时汉化 + 自动同步 `product.json` 校验和 | 词法级 Rust 源码词典补丁 + 自动编译 | `~/.grok/AGENTS.md` 中文规范 + 4 个中文技能 |
+| **是否需要编译** | **免编译**，3 秒安装，重启客户端即生效 | `full` 下载预编译包；`build` 本地编译 | **免编译** |
+| **还原能力** | 保留原始 `.bak` 备份，支持一键无损还原 | 一键删除 `grok-zh` | 仅移除标记区块，保留个人规则 |
 
 ---
 
@@ -23,24 +20,26 @@
 ### macOS / Linux
 
 ```bash
-# 1. 完整安装（推荐）：预编译中文 TUI (grok-zh) + 轻量中文配置与技能包
-curl -fsSL https://raw.githubusercontent.com/Johnson-41/grok-build-zh/main/scripts/install.sh | bash -s -- --mode full
+# 1. 桌面端客户端一键汉化（默认推荐：汉化 Grok Build.app 界面 + 轻量中文规则与技能包）
+curl -fsSL https://raw.githubusercontent.com/Johnson-41/grok-build-zh/main/scripts/install.sh | bash
 
-# 2. 免编译轻量模式（零依赖，仅安装中文 AGENTS.md 规则、技能包与速查卡）
+# 2. 免编译轻量模式（仅安装中文 AGENTS.md 规则、技能包与速查卡）
 curl -fsSL https://raw.githubusercontent.com/Johnson-41/grok-build-zh/main/scripts/install.sh | bash -s -- --mode lite
 
-# 3. 本地源码编译模式（需已安装 Rust / Cargo，实时拉取上游最新源码汉化编译）
-curl -fsSL https://raw.githubusercontent.com/Johnson-41/grok-build-zh/main/scripts/install.sh | bash -s -- --mode build
+# 3. 终端 CLI/TUI 完整汉化版（独立命令 grok-zh）
+curl -fsSL https://raw.githubusercontent.com/Johnson-41/grok-build-zh/main/scripts/install.sh | bash -s -- --mode full
 ```
+
+> 桌面端安装完成后，请**完全退出并重新打开 Grok Build（macOS 按 `Cmd + Q` 后重启）**，中文界面即可生效！
 
 ### Windows (PowerShell)
 
 ```powershell
-# 完整安装
+# 默认执行桌面端客户端一键汉化 + 轻量中文包
 irm https://raw.githubusercontent.com/Johnson-41/grok-build-zh/main/scripts/install.ps1 | iex
 
 # 若需指定模式（克隆仓库后执行）
-.\scripts\install.ps1 -Mode lite
+.\scripts\install.ps1 -Mode desktop
 ```
 
 ### 从本地克隆仓库安装
@@ -49,11 +48,11 @@ irm https://raw.githubusercontent.com/Johnson-41/grok-build-zh/main/scripts/inst
 git clone https://github.com/Johnson-41/grok-build-zh.git
 cd grok-build-zh
 
-# 轻量模式（无需编译）
-bash scripts/install.sh --mode lite
+# 汉化桌面客户端 (Grok Build.app)
+bash scripts/install.sh --mode desktop
 
-# 本地源码汉化编译完整版
-bash scripts/install.sh --mode build
+# 如客户端安装在非默认路径，可手动指定：
+bash scripts/install.sh --mode desktop --app-dir "/Applications/Grok Build.app"
 ```
 
 ---

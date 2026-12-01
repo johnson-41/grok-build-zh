@@ -14,8 +14,9 @@
 #>
 
 param(
-    [ValidateSet("full", "lite", "build")]
-    [string]$Mode = "full",
+    [ValidateSet("desktop", "full", "lite", "build")]
+    [string]$Mode = "desktop",
+    [string]$AppDir = "",
     [string]$Repo = $(if ($env:GROK_ZH_REPO) { $env:GROK_ZH_REPO } else { "Johnson-41/grok-build-zh" }),
     [string]$Version = $(if ($env:GROK_ZH_VERSION) { $env:GROK_ZH_VERSION } else { "latest" }),
     [string]$GrokHome = $(if ($env:GROK_HOME) { $env:GROK_HOME } else { Join-Path $HOME ".grok" }),
@@ -156,6 +157,16 @@ function Build-FromSource([string]$RootDir) {
 }
 
 $sourceRoot = Get-SourceRoot
+if ($Mode -eq "desktop") {
+    Write-Info "正在为 Grok Build 桌面客户端注入简体中文汉化..."
+    $patchScript = Join-Path $sourceRoot "desktop-pack\patch_desktop.py"
+    $runtimeJs = Join-Path $sourceRoot "desktop-pack\grok-build-zh.js"
+    if ($AppDir) {
+        python $patchScript --app-dir $AppDir --runtime-js $runtimeJs
+    } else {
+        python $patchScript --runtime-js $runtimeJs
+    }
+}
 Install-LitePack $sourceRoot
 
 if ($Mode -eq "full") {
@@ -164,4 +175,4 @@ if ($Mode -eq "full") {
     Build-FromSource $sourceRoot
 }
 
-Write-Ok "安装完成！可在终端运行 grok-zh（或查看 $(Join-Path $GrokHome 'CHEATSHEET.zh-CN.md')）。"
+Write-Ok "安装完成！如使用了桌面端汉化，请完全退出并重启 Grok Build 客户端生效。"

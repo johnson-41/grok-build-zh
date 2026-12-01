@@ -2,6 +2,13 @@
 
 所有重要变更均记录在本文件中。格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [0.2.0] - 2026-12-01
+
+### 新增
+- **Grok Build 桌面端客户端一键汉化 (`desktop-pack/`)**：支持 macOS / Windows / Linux 桌面客户端（`Grok Build.app`），采用零侵入 DOM 运行时翻译引擎，覆盖侧边栏、主操作区、设置页、弹窗、按钮、输入框占位符与底部提示共 200+ 条高频文案，并自动跳过代码编辑器与内置终端。
+- **自动校验和同步 (`desktop-pack/patch_desktop.py`)**：注入后自动重新计算 `product.json` 的 SHA256 checksum，避免弹出“安装损坏”告警，同时保留 `.grok-zh.bak` 原始备份支持一键无损卸载还原。
+- 将 `--mode desktop` 设为 `scripts/install.sh` 与 `scripts/install.ps1` 的默认安装模式。
+
 ## [0.1.0] - 2026-12-01
 
 ### 新增

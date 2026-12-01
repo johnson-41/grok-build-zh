@@ -4,13 +4,14 @@ set -euo pipefail
 # ==============================================================================
 # grok-build-zh 一键安装脚本 (macOS / Linux)
 #
-# 支持三种模式:
-#   --mode full  (默认) 安装预编译中文 TUI 二进制 (grok-zh) + 轻量中文配置与技能包
-#   --mode lite  免编译，仅安装中文 AGENTS.md 规则、中文技能包与配置模板
-#   --mode build 本地拉取 xai-org/grok-build 源码 -> 汉化补丁 -> Cargo 编译安装
+# 支持四种模式:
+#   --mode desktop (默认) 汉化 Grok Build 桌面端客户端 (macOS/Linux App) + 轻量中文规则与技能包
+#   --mode lite    免编译，仅安装中文 AGENTS.md 规则、中文技能包与配置模板
+#   --mode full    安装预编译中文 CLI/TUI 二进制 (grok-zh) + 轻量中文包
+#   --mode build   本地拉取 xai-org/grok-build 源码 -> 汉化补丁 -> Cargo 编译安装
 #
 # 环境变量:
-#   GROK_ZH_REPO     GitHub 仓库 (如: yourname/grok-build-zh)
+#   GROK_ZH_REPO     GitHub 仓库 (默认: Johnson-41/grok-build-zh)
 #   GROK_ZH_VERSION  指定 Release 版本标签 (默认: latest)
 #   GROK_HOME        Grok 配置目录 (默认: $HOME/.grok)
 #   INSTALL_BIN_DIR  grok-zh 二进制安装目录 (默认: $HOME/.local/bin)
@@ -20,7 +21,8 @@ REPO="${GROK_ZH_REPO:-Johnson-41/grok-build-zh}"
 VERSION="${GROK_ZH_VERSION:-latest}"
 GROK_HOME="${GROK_HOME:-$HOME/.grok}"
 INSTALL_BIN_DIR="${INSTALL_BIN_DIR:-$HOME/.local/bin}"
-MODE="full"
+MODE="desktop"
+APP_DIR=""
 UPSTREAM_REPO="https://github.com/xai-org/grok-build.git"
 UPSTREAM_REF="${UPSTREAM_REF:-main}"
 
@@ -35,10 +37,12 @@ usage() {
 用法: install.sh [选项]
 
 选项:
-  --mode <full|lite|build>  安装模式 (默认: full)
-                            full  = 下载预编译中文 TUI 二进制 (grok-zh) + 轻量中文包
-                            lite  = 免编译，仅安装轻量中文规则/技能/配置模板
-                            build = 本地克隆上游源码、打汉化补丁并编译 grok-zh
+  --mode <desktop|lite|full|build>  安装模式 (默认: desktop)
+                            desktop = 汉化 Grok Build 桌面端客户端 + 轻量中文包
+                            lite    = 免编译，仅安装轻量中文规则/技能/配置模板
+                            full    = 下载预编译中文 CLI/TUI 二进制 (grok-zh) + 轻量中文包
+                            build   = 本地克隆上游源码、打汉化补丁并编译 grok-zh
+  --app-dir <path>          手动指定 Grok Build.app 路径（desktop 模式可选）
   --repo <owner/repo>       指定 GitHub 仓库（覆盖 GROK_ZH_REPO）
   --version <tag|latest>    指定下载的 Release 版本（默认: latest）
   --bin-dir <dir>           指定 grok-zh 安装路径（默认: ~/.local/bin）
@@ -50,6 +54,10 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --mode)
       MODE="${2:-}"
+      shift 2
+      ;;
+    --app-dir)
+      APP_DIR="${2:-}"
       shift 2
       ;;
     --repo)
@@ -276,11 +284,28 @@ check_path_hint() {
   esac
 }
 
+install_desktop_pack() {
+  local root_dir="$1"
+  log_info "正在为 Grok Build 桌面客户端注入简体中文汉化..."
+  if [[ -n "$APP_DIR" ]]; then
+    python3 "$root_dir/desktop-pack/patch_desktop.py" \
+      --app-dir "$APP_DIR" \
+      --runtime-js "$root_dir/desktop-pack/grok-build-zh.js"
+  else
+    python3 "$root_dir/desktop-pack/patch_desktop.py" \
+      --runtime-js "$root_dir/desktop-pack/grok-build-zh.js"
+  fi
+}
+
 main() {
   local root_dir
   root_dir="$(ensure_source_tree)"
 
   case "$MODE" in
+    desktop)
+      install_desktop_pack "$root_dir"
+      install_lite_pack "$root_dir"
+      ;;
     lite)
       install_lite_pack "$root_dir"
       ;;
@@ -296,7 +321,7 @@ main() {
       check_path_hint
       ;;
     *)
-      log_err "无效的 --mode 参数: ${MODE}（仅支持 full | lite | build）"
+      log_err "无效的 --mode 参数: ${MODE}（仅支持 desktop | lite | full | build）"
       exit 1
       ;;
   esac

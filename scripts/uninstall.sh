@@ -6,10 +6,15 @@ set -euo pipefail
 # 仅移除 grok-zh 汉化包写入的文件与标记块，不触碰官方 grok、auth.json 与用户自定义配置
 # ==============================================================================
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd || true)"
 GROK_HOME="${GROK_HOME:-$HOME/.grok}"
 INSTALL_BIN_DIR="${INSTALL_BIN_DIR:-$HOME/.local/bin}"
 
 echo "[grok-build-zh] 开始安全卸载..."
+
+if [[ -n "$SCRIPT_DIR" && -f "$SCRIPT_DIR/../desktop-pack/patch_desktop.py" ]]; then
+  python3 "$SCRIPT_DIR/../desktop-pack/patch_desktop.py" --uninstall 2>/dev/null || true
+fi
 
 if [[ -f "$INSTALL_BIN_DIR/grok-zh" ]]; then
   rm -f "$INSTALL_BIN_DIR/grok-zh"
