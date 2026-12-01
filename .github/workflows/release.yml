@@ -1,0 +1,156 @@
+name: 构建并发布 Grok Build 汉化发行版
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      upstream_ref:
+        description: "上游 xai-org/grok-build 分支或 Tag"
+        required: false
+        default: "main"
+      release_tag:
+        description: "本次发布的 Release Tag（例如 v0.1.0）"
+        required: true
+        default: "v0.1.0"
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    name: 预检词典与补丁引擎
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python3 tools/validate_dict.py i18n/zh-CN
+      - run: python3 -m unittest discover -s tools/tests -v
+
+  build:
+    name: 编译 ${{ matrix.target }}
+    needs: validate
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-14
+            target: aarch64-apple-darwin
+            ext: ""
+            archive: tar.gz
+          - os: macos-13
+            target: x86_64-apple-darwin
+            ext: ""
+            archive: tar.gz
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            ext: ""
+            archive: tar.gz
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            ext: ".exe"
+            archive: zip
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: 检出汉化仓库
+        uses: actions/checkout@v4
+
+      - name: 配置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 配置 Rust 工具链
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: 克隆上游 xai-org/grok-build
+        shell: bash
+        env:
+          UPSTREAM_REF: ${{ github.event.inputs.upstream_ref || 'main' }}
+        run: |
+          git clone --depth 1 --branch "$UPSTREAM_REF" https://github.com/xai-org/grok-build.git upstream
+
+      - name: 注入简体中文汉化补丁
+        shell: bash
+        run: |
+          python3 tools/patch_upstream.py \
+            --upstream upstream \
+            --dict-dir i18n/zh-CN \
+            --report patch-report-${{ matrix.target }}.json
+
+      - name: 编译 xai-grok-pager-bin (Release)
+        shell: bash
+        run: |
+          cd upstream
+          cargo build --release --target ${{ matrix.target }} -p xai-grok-pager-bin
+
+      - name: 打包发行产物
+        shell: bash
+        run: |
+          mkdir -p dist/pkg
+          BIN_PATH=""
+          for name in "grok${{ matrix.ext }}" "xai-grok-pager-bin${{ matrix.ext }}"; do
+            if [ -f "upstream/target/${{ matrix.target }}/release/$name" ]; then
+              BIN_PATH="upstream/target/${{ matrix.target }}/release/$name"
+              break
+            fi
+          done
+          if [ -z "$BIN_PATH" ]; then
+            echo "未找到目标可执行文件" >&2
+            exit 1
+          fi
+          cp "$BIN_PATH" "dist/pkg/grok-zh${{ matrix.ext }}"
+          cp README.md LICENSE lite-pack/CHEATSHEET.zh-CN.md dist/pkg/
+
+          if [ "${{ matrix.archive }}" = "tar.gz" ]; then
+            tar -czf "dist/grok-zh-${{ matrix.target }}.tar.gz" -C dist/pkg .
+          else
+            (cd dist/pkg && 7z a "../grok-zh-${{ matrix.target }}.zip" .)
+          fi
+
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.target }}
+          path: |
+            dist/grok-zh-${{ matrix.target }}.*
+            patch-report-${{ matrix.target }}.json
+
+  release:
+    name: 发布 GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 下载所有平台构建产物
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: 打包轻量中文配置包
+        run: |
+          tar -czf artifacts/grok-build-zh-lite-pack.tar.gz lite-pack scripts/install.sh scripts/uninstall.sh scripts/install.ps1 scripts/uninstall.ps1 README.md LICENSE
+
+      - name: 生成 SHA256 校验和
+        run: |
+          cd artifacts
+          sha256sum grok-zh-* grok-build-zh-lite-pack.tar.gz > SHA256SUMS.txt
+
+      - name: 创建 GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.release_tag || github.ref_name }}
+          name: "Grok Build 简体中文汉化版 ${{ github.event.inputs.release_tag || github.ref_name }}"
+          generate_release_notes: true
+          files: |
+            artifacts/grok-zh-*.tar.gz
+            artifacts/grok-zh-*.zip
+            artifacts/grok-build-zh-lite-pack.tar.gz
+            artifacts/SHA256SUMS.txt

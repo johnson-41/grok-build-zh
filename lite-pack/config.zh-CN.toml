@@ -1,0 +1,38 @@
+# Grok Build 简体中文注释配置模板 (~/.grok/config.toml)
+# 参考官方文档: https://docs.x.ai/build/overview
+# 注意: 安装脚本不会覆盖您已有的 ~/.grok/config.toml，本文件仅作为参考模板保存在 ~/.grok/config.zh-CN.toml
+
+[cli]
+# 是否在启动时自动检查更新（自动化/内网环境建议设为 false）
+auto_update = false
+
+[ui]
+# 权限审批模式:
+# - "ask"            : 默认模式，执行写文件或 Shell 命令前逐项弹窗确认
+# - "auto"           : 自动模式，内置分类器自动放行安全操作，高危操作仍需确认
+# - "always-approve" : 始终批准，自动放行所有非拒绝规则的工具调用（谨慎开启）
+permission_mode = "ask"
+
+[models]
+# 默认主力编码模型
+default = "grok-build"
+# 联网搜索模型
+web_search = "grok-4.7"
+
+[session]
+# 上下文占用达到该百分比时自动触发 /compact 压缩历史对话
+auto_compact_threshold_percent = 85
+
+[skills]
+# 额外的自定义技能目录（Grok Build 默认已自动加载 ~/.grok/skills 和 ./.grok/skills）
+paths = []
+# 需要禁用的技能名称列表
+disabled = []
+
+[compat.claude]
+# 是否自动兼容加载 .claude/ 与 CLAUDE.md
+enabled = true
+
+[compat.cursor]
+# 是否自动兼容加载 .cursor/ 规则与技能
+enabled = true

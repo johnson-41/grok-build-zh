@@ -1,0 +1,15 @@
+# 构建与临时目录
+.upstream/
+build/
+dist/
+artifacts/
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# 系统文件
+.DS_Store
+Thumbs.db

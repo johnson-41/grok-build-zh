@@ -1,0 +1,35 @@
+{
+  "_meta": {
+    "module": "cli-help",
+    "description": "Grok Build CLI 命令行帮助、认证登录与常见错误提示文案",
+    "locale": "zh-CN"
+  },
+  "entries": {
+    "Not logged in": "尚未登录",
+    "Logged in successfully": "登录成功",
+    "Logged out successfully": "已退出登录",
+    "Opening browser for authentication...": "正在打开浏览器进行身份验证...",
+    "Waiting for authentication...": "等待浏览器完成登录授权...",
+    "Authentication failed": "身份验证失败",
+    "Authentication expired": "登录凭证已过期，请重新执行登录",
+    "API key not found": "未找到 API Key",
+    "Configuration loaded": "配置已加载",
+    "Invalid configuration": "配置文件格式无效",
+    "Connection failed": "网络连接失败",
+    "Request timed out": "请求超时",
+    "Rate limit exceeded": "已触发速率限制，请稍后重试",
+    "Unknown command": "未知命令",
+    "Session not found": "未找到指定会话",
+    "File not found": "未找到指定文件",
+    "Permission denied": "权限不足",
+    "Run a single prompt in headless mode": "以无头模式执行单次提示并退出",
+    "Set the working directory": "指定工作目录路径",
+    "Choose the model to use": "指定要使用的模型名称",
+    "Auto-approve all tool executions": "自动批准所有工具执行（跳过确认）",
+    "Skip background auto-update checks": "跳过后台自动更新检查",
+    "Disable fullscreen alternate screen": "禁用全屏交替缓冲区（内联输出）",
+    "Continue the most recent session": "继续当前目录中最近一次会话",
+    "Resume a session by ID": "按会话 ID 恢复历史会话",
+    "Inspect discovered configs, skills, plugins, hooks, and MCPs": "检查当前目录识别到的配置、技能、插件、钩子与 MCP"
+  }
+}

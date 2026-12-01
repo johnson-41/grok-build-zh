@@ -1,0 +1,32 @@
+name: CI 校验
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    name: 词典校验、单测与脚本语法检查
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 配置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 校验简体中文词典完整性与占位符
+        run: python3 tools/validate_dict.py i18n/zh-CN
+
+      - name: 运行补丁引擎单元测试
+        run: python3 -m unittest discover -s tools/tests -v
+
+      - name: 检查 Shell 脚本语法
+        run: |
+          bash -n scripts/install.sh
+          bash -n scripts/uninstall.sh
+          bash -n scripts/build-local.sh
