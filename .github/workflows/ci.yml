@@ -25,6 +25,9 @@ jobs:
       - name: 运行补丁引擎单元测试
         run: python3 -m unittest discover -s tools/tests -v
 
+      - name: 运行桌面端汉化防回退回归测试
+        run: node tools/tests/test_desktop_zh.mjs
+
       - name: 检查 Shell 脚本语法
         run: |
           bash -n scripts/install.sh

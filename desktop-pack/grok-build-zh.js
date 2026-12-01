@@ -437,6 +437,28 @@
     ["Maximum Remote LSP Workspaces", "远程最大 LSP 工作区数"],
     ["Maximum remote workspaces that can run language servers at the same time", "可同时运行语言服务器的远程工作区数量上限"],
 
+    // --- 设置 -> 浏览器与网络 (Browser & Network) ---
+    ["Browser Automation", "浏览器自动化"],
+    ["Connected to Browser Tab", "已连接到浏览器标签页"],
+    ["Browser Tab", "浏览器标签页"],
+    ["Browser Protection", "浏览器保护"],
+    ["Prevent Agent from automatically running Browser tools", "禁止代理自动运行浏览器工具"],
+    ["Open Local Links in Grok Build Browser", "在 Grok Build 浏览器中打开本地链接"],
+    ["Automatically open localhost links in the Browser Tab", "自动在浏览器标签页中打开 localhost 链接"],
+    ["Open Web Links in Grok Build Browser", "在 Grok Build 浏览器中打开网页链接"],
+    ["Automatically open http and https links in the Browser Tab", "自动在浏览器标签页中打开 http 和 https 链接"],
+    ["HTTP Compatibility Mode", "HTTP 兼容模式"],
+    ["HTTP/2 is recommended for low-latency streaming. In some corporate proxy and VPN environments, the compatibility mode may need to be lowered.", "推荐使用 HTTP/2 以获得低延迟流式传输；在部分企业代理或 VPN 环境下可能需要降低兼容模式。"],
+    ["Required Domains", "必需访问的域名"],
+    ["These domains must be accessible for Grok Build to function. Add them to your firewall or proxy allowlist.", "Grok Build 正常运行需要访问这些域名，请将它们添加到防火墙或代理白名单中。"],
+    ["Copy Domains", "复制域名"],
+    ["Show", "查看"],
+    ["Show less", "收起"],
+    ["Network Diagnostics", "网络诊断"],
+    ["Check network connectivity to all Grok Build services", "检测与所有 Grok Build 服务的网络连通性"],
+    ["Run Diagnostic", "运行诊断"],
+    ["No Grok Build-managed worktrees on this machine.", "本机暂无由 Grok Build 管理的 Worktree。"],
+
     // --- 模式与状态 ---
     ["Plan", "计划"],
     ["Build", "构建"],
@@ -588,6 +610,7 @@
     [/^Weekly usage resets on (.+?)\s*\((\d+)\s+days?\s+left\)$/, "每周用量将于 $1 重置（剩余 $2 天）"],
     [/^Included in (.+)$/, "$1 套餐包含额度"],
     [/^Included usage with your subscription\.\s*Resets (.+?)\.\s*Used before your credits\.$/, "订阅套餐包含的用量，将于 $1 重置，优先于 Credits 消耗。"],
+    [/^Show (\d+) more$/, "显示其余 $1 项"],
     [/^After long sessions, use\s*$/, "长时间会话后，可使用 "],
     [/^\s*to turn your work into small, reviewable PRs$/, " 将你的工作拆分为小而易审的 PR"],
   ];
@@ -640,15 +663,23 @@
 
   function translatePureTextElement(el) {
     // 处理框架插值将一句话拆分为多个相邻纯文本节点的情况（如 "Controls which windows " + "Grok Build" + " restores on startup"）
+    // 关键：仅修改各 TextNode 的 nodeValue，绝不重写 el.textContent，防止销毁子节点打断 TreeWalker 或破坏框架引用！
     if (!el || el.nodeType !== Node.ELEMENT_NODE || isSkippedElement(el)) return false;
     if (el.childElementCount !== 0 || el.childNodes.length < 2) return false;
+    const textNodes = [];
     for (const child of el.childNodes) {
       if (child.nodeType !== Node.TEXT_NODE) return false;
+      textNodes.push(child);
     }
-    const combined = el.textContent;
+    const combined = textNodes.map((n) => n.nodeValue || "").join("");
     const translated = translateString(combined);
     if (translated !== null && translated !== combined) {
-      el.textContent = translated;
+      textNodes[0].nodeValue = translated;
+      for (let i = 1; i < textNodes.length; i++) {
+        if (textNodes[i].nodeValue !== "") {
+          textNodes[i].nodeValue = "";
+        }
+      }
       return true;
     }
     return false;
@@ -695,6 +726,9 @@
       if (isSkippedElement(root)) return;
     }
 
+    // 先快照收集全部节点再统一处理，彻底杜绝遍历过程中 DOM 变更导致游标中断
+    const elements = [];
+    const textNodes = [];
     const walker = document.createTreeWalker(
       root,
       NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT,
@@ -704,11 +738,19 @@
     let current = walker.nextNode();
     while (current) {
       if (current.nodeType === Node.TEXT_NODE) {
-        translateTextNode(current);
+        textNodes.push(current);
       } else if (current.nodeType === Node.ELEMENT_NODE) {
-        translateElementAttrs(current);
+        elements.push(current);
       }
       current = walker.nextNode();
+    }
+
+    for (const el of elements) {
+      translateElementAttrs(el);
+      translatePureTextElement(el);
+    }
+    for (const tn of textNodes) {
+      translateTextNode(tn);
     }
   }
 
